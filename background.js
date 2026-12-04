@@ -14,8 +14,10 @@ const DEFAULT_SETTINGS = {
   select_box: true,
   enable_wheel: true,
   wheel_step: 5,
-  ff_rate: 3,
-  ff_rate_fast: 8,
+  ff_rate: 2.5,
+  ff_rate_fast: 5,
+  ff_rate_turbo: 10,
+  ff_rate_max: 15,
   toast_seconds: 0.8,
   enable_audio: true,
   audio_stages: [3, 6, 9]
@@ -32,11 +34,14 @@ const OLD_KEYS = [
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.local.remove(OLD_KEYS);
 
-  chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS).concat(["boost_v2", "lang"]), (res) => {
+  chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS).concat(["boost_v2", "lang", "ff_rate_turbo"]), (res) => {
     const updates = {};
     if (res.lang !== "de" && res.lang !== "en") updates.lang = browserLang();
     for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
       if (res[k] === undefined) updates[k] = v;
+    }
+    if (res.ff_rate === 3 && res.ff_rate_fast === 8 && res.ff_rate_turbo === undefined) {
+      Object.assign(updates, { ff_rate: 2.5, ff_rate_fast: 5, ff_rate_turbo: 10, ff_rate_max: 15 });
     }
     // Einmalig: Boost auf die feineren Stufen 3 / 6 / 9 dB umstellen
     if (!res.boost_v2) {

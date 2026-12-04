@@ -42,10 +42,12 @@ document.addEventListener("DOMContentLoaded", () => {
       wheelTitle: "Mausrad & Pfeile (Video)",
       stepSec: "Sekunden pro Schritt",
       sec: "Sek.",
-      ffSlow: "Tempo: nur scrollen",
-      ffFast: "Tempo: rechte Taste halten + scrollen",
+      ffSlow: "Tempo: nur scrollen (Vollbild)",
+      ffFast: "Tempo: rechte Taste halten + scrollen (Vollbild)",
+      ffTurbo: "Tempo: vordere Seitentaste halten + Rad hoch (Vollbild)",
+      ffMax: "Tempo: Seitentaste + rechte Taste + Rad hoch (Vollbild)",
       ffHint: "Pro Raste {S} s Video: {A} s lang schnell, mit rechter Taste {B} s",
-      explainWheel: "<b>Rad hoch</b> = vorspulen: Das Video läuft kurz schneller, bis die eingestellten Sekunden geschafft sind (5&nbsp;s bei 5x = 1&nbsp;s lang schnell). Mehrmals drehen = länger.<br><b>Rechte Taste halten + Rad</b> = schnelles Tempo. <b>Rechtsklick während des Vorspulens</b> = sofort stoppen, das Video läuft an der Stelle normal weiter.<br><b>Rad runter</b> = zurückspringen. Das Rad wirkt im Vollbild überall, sonst sobald die Maus auf dem Video ist.<br><b>{B} {F}</b> = im Vollbild sofort springen. Die Anzeige zählt gleiche Richtung zusammen (+5s, +10s &hellip;); wechselst du die Richtung (beim Vorspulen und bis 2&nbsp;s danach), fängt sie neu an.",
+      explainWheel: "<b>Rad hoch</b> = vorspulen: Das Video läuft kurz schneller, bis die eingestellten Sekunden geschafft sind (5&nbsp;s bei 5x = 1&nbsp;s lang schnell). Mehrmals drehen = länger.<br><b>Rechte Taste halten + Rad</b> = schnelleres Tempo (auch auf einem Video außerhalb des Vollbilds). <b>Vordere Maus-Seitentaste halten + Rad hoch</b> = noch schneller, mit der rechten Taste dazu am schnellsten; die Seitentaste wirkt auf jedem Video. Außerhalb des Vollbilds ist jede Stufe eine Stufe niedriger. <b>Rechtsklick während des Vorspulens</b> = sofort stoppen, das Video läuft an der Stelle normal weiter.<br><b>Rad runter</b> = zurückspringen. Das Rad wirkt im Vollbild überall, sonst sobald die Maus auf dem Video ist.<br><b>{B} {F}</b> = im Vollbild sofort springen. Die Anzeige zählt gleiche Richtung zusammen (+5s, +10s &hellip;); wechselst du die Richtung (beim Vorspulen und bis 2&nbsp;s danach), fängt sie neu an.",
       footerKeys: "<strong>{K}</strong> Lautstärke &bull; <strong>Alt+Shift+S</strong> Lesemodus",
       toasts: "Hinweise",
       explainToasts: "<b>Hinweise</b>: So lange bleiben die kleinen Meldungen oben rechts im Video sichtbar (z.&nbsp;B. &bdquo;+5s&ldquo; oder &bdquo;Stufe 2&ldquo;).",
@@ -104,10 +106,12 @@ document.addEventListener("DOMContentLoaded", () => {
       wheelTitle: "Mouse wheel & arrows (video)",
       stepSec: "Seconds per step",
       sec: "sec",
-      ffSlow: "Speed: scroll only",
-      ffFast: "Speed: hold right button + scroll",
+      ffSlow: "Speed: scroll only (fullscreen)",
+      ffFast: "Speed: hold right button + scroll (fullscreen)",
+      ffTurbo: "Speed: hold front side button + wheel up (fullscreen)",
+      ffMax: "Speed: side button + right button + wheel up (fullscreen)",
       ffHint: "Per notch {S} s of video: {A} s fast, with right button {B} s",
-      explainWheel: "<b>Wheel up</b> = fast-forward: the video briefly plays faster until the set seconds are covered (5&nbsp;s at 5x = 1&nbsp;s fast). Scroll more = longer.<br><b>Hold right button + wheel</b> = turbo speed. <b>Right-click while fast-forwarding</b> = stop right away, the video keeps playing normally from there.<br><b>Wheel down</b> = jump back. The wheel works anywhere in fullscreen, otherwise when the mouse is over the video.<br><b>{B} {F}</b> = jump instantly in fullscreen. The counter adds up the same direction (+5s, +10s &hellip;); switch direction (while fast-forwarding and up to 2&nbsp;s after) and it starts over.",
+      explainWheel: "<b>Wheel up</b> = fast-forward: the video briefly plays faster until the set seconds are covered (5&nbsp;s at 5x = 1&nbsp;s fast). Scroll more = longer.<br><b>Hold right button + wheel</b> = faster (also on a video outside fullscreen). <b>Hold the front mouse side button + wheel up</b> = faster still, plus the right button = fastest; the side button works on any video. Outside fullscreen every stage is one stage lower. <b>Right-click while fast-forwarding</b> = stop right away, the video keeps playing normally from there.<br><b>Wheel down</b> = jump back. The wheel works anywhere in fullscreen, otherwise when the mouse is over the video.<br><b>{B} {F}</b> = jump instantly in fullscreen. The counter adds up the same direction (+5s, +10s &hellip;); switch direction (while fast-forwarding and up to 2&nbsp;s after) and it starts over.",
       footerKeys: "<strong>{K}</strong> Volume &bull; <strong>Alt+Shift+S</strong> Read mode",
       toasts: "Hints",
       explainToasts: "<b>Hints</b>: How long the small messages stay visible at the top right of the video (e.g. &bdquo;+5s&ldquo; or &bdquo;Level 2&ldquo;).",
@@ -292,15 +296,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const wheelStepInput = $("wheel-step");
   const ffRateInput = $("ff-rate");
   const ffFastInput = $("ff-rate-fast");
+  const ffTurboInput = $("ff-rate-turbo");
+  const ffMaxInput = $("ff-rate-max");
   const toastSecondsInput = $("toast-seconds");
 
   // Rechnet vor, wie lange ein Schritt schnell laeuft: Sekunden / Tempo
   function updateFfHint() {
     const step = parseFloat(wheelStepInput.value) || 5;
-    const rate = Number(ffRateInput.value) || 3;
-    const fast = Number(ffFastInput.value) || 8;
+    const rate = Number(ffRateInput.value) || 2.5;
+    const fast = Number(ffFastInput.value) || 5;
     $("ff-rate-val").textContent = rate + "x";
     $("ff-rate-fast-val").textContent = fast + "x";
+    $("ff-rate-turbo-val").textContent = (Number(ffTurboInput.value) || 10) + "x";
+    $("ff-rate-max-val").textContent = (Number(ffMaxInput.value) || 15) + "x";
     const sec = (r) => {
       const v = String(Math.round((step / r) * 10) / 10);
       return lang === "de" ? v.replace(".", ",") : v;
@@ -332,8 +340,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     enableWheel.checked = pick(res.enable_wheel, true);
     wheelStepInput.value = pick(res.wheel_step, 5);
-    ffRateInput.value = Number(pick(res.ff_rate, 3));
-    ffFastInput.value = Number(pick(res.ff_rate_fast, 8));
+    ffRateInput.value = Number(pick(res.ff_rate, 2.5));
+    ffFastInput.value = Number(pick(res.ff_rate_fast, 5));
+    ffTurboInput.value = Number(pick(res.ff_rate_turbo, 10));
+    ffMaxInput.value = Number(pick(res.ff_rate_max, 15));
     toastSecondsInput.value = pick(res.toast_seconds, 0.8);
     render();
   });
@@ -381,6 +391,14 @@ document.addEventListener("DOMContentLoaded", () => {
   ffFastInput.addEventListener("input", () => {
     updateFfHint();
     store({ ff_rate_fast: Number(ffFastInput.value) });
+  });
+  ffTurboInput.addEventListener("input", () => {
+    updateFfHint();
+    store({ ff_rate_turbo: Number(ffTurboInput.value) });
+  });
+  ffMaxInput.addEventListener("input", () => {
+    updateFfHint();
+    store({ ff_rate_max: Number(ffMaxInput.value) });
   });
   toastSecondsInput.addEventListener("input", () => {
     const val = parseFloat(toastSecondsInput.value);

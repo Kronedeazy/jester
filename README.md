@@ -24,7 +24,7 @@ Hold **left + right mouse button** and drag a **red frame** around any text. Jes
 
 ### ⏩ Fast-forward with the mouse wheel – without skipping a thing
 Scroll **up** on a video and it plays briefly at high speed until the set seconds are covered (e.g. 5 s at 5x = 1 s). You still *see* what happens instead of jumping blindly.
-Hold the **right mouse button** while scrolling for turbo speed (up to 16x). **Right-click while it fast-forwards** to stop right there. Scroll **down** jumps back. Works on almost every site with a video – fullscreen or just with the mouse over the player.
+Hold the **right mouse button** while scrolling to go faster – also on a video outside fullscreen. Hold the **front mouse side button** while scrolling up for even more speed (side button + right button = fastest). Defaults in fullscreen: wheel 2.5x, right button 5x, side button 10x, both 15x; outside fullscreen each is one stage lower (all four adjustable in the popup). **Right-click while it fast-forwards** to stop right there. Scroll **down** jumps back. Works on almost every site with a video – fullscreen or just with the mouse over the player.
 
 ### 🔊 Volume boost beyond 100 %
 Press **V** for 3 adjustable boost levels (default +3 / +6 / +9 dB), **Shift+V** turns it off. Loud parts (explosions, intros) are tamed automatically while quiet voices get the full boost – and a limiter prevents distortion. The toolbar icon shows the current boost per tab.
@@ -52,7 +52,8 @@ Press **V** for 3 adjustable boost levels (default +3 / +6 / +9 dB), **Shift+V**
 | **Click anywhere** | Clear the red marking, stop reading |
 | **Red marking:** right-click / drag | Copy menu / drop the text anywhere |
 | **Mouse wheel on video** | Up = fast-forward, down = jump back |
-| **Right mouse + wheel** | Turbo fast-forward |
+| **Right mouse + wheel** | Faster fast-forward (also outside fullscreen) |
+| **Front side button + wheel up** | Even faster (+ right button = fastest) |
 | **Right-click while fast-forwarding** | Stop fast-forwarding |
 | **← →** (fullscreen) | Jump back / forward |
 | **Alt+Shift+S** | Switch read / translate mode |
@@ -135,7 +136,7 @@ Kostenloses Chrome-Add-on – ohne Konto, ohne Werbung, ohne Datensammeln.
 ### Die Highlights
 
 - 🟥 **Text per Rahmen auswählen:** Linke + rechte Maustaste halten und ziehen → roter Rahmen. Nur der Text darin wird vorgelesen oder übersetzt – statt die halbe Seite zu markieren. **Auch in Bildern:** Ist im Rahmen kein echter Text (Screenshot, Meme, eingebrannte Untertitel), liest Jester den Text aus dem Bild – lokal auf deinem PC, ca. 1 Sekunde. Die rote Markierung verhält sich wie eine normale Markierung: Klick irgendwo = weg und Vorlesen stoppt, Rechtsklick = Menü zum Kopieren, gedrückt halten und ziehen = Text irgendwo ablegen, Esc = stopp. Bei Text aus einem Bild bleibt der Rahmen als rote Box stehen.
-- ⏩ **Mit dem Mausrad vorspulen, ohne etwas zu verpassen:** Rad hoch = das Video läuft kurz schneller, bis die eingestellten Sekunden geschafft sind (5 s bei 5x = 1 s). Rechte Taste halten + Rad = Turbo bis 16x. Rechtsklick während des Vorspulens = sofort stoppen. Rad runter springt zurück.
+- ⏩ **Mit dem Mausrad vorspulen, ohne etwas zu verpassen:** Rad hoch = das Video läuft kurz schneller, bis die eingestellten Sekunden geschafft sind (5 s bei 5x = 1 s). Rechte Taste halten + Rad = schneller, auch auf einem Video außerhalb des Vollbilds. Vordere Maus-Seitentaste halten + Rad hoch = noch schneller (mit rechter Taste dazu am schnellsten). Standard im Vollbild: Rad 2,5x, rechte Taste 5x, Seitentaste 10x, beide 15x; außerhalb des Vollbilds jeweils eine Stufe niedriger (alle vier im Popup einstellbar). Rechtsklick während des Vorspulens = sofort stoppen. Rad runter springt zurück.
 - 🔊 **Lauter als 100 %:** Taste **V** für 3 einstellbare Stufen (Standard +3 / +6 / +9 dB), **Shift+V** = aus. Laute Stellen werden gezähmt, leise Stimmen bekommen den vollen Boost, ein Schutz verhindert Kratzen.
 
 ### Außerdem
@@ -202,6 +203,10 @@ Fragen oder Ideen? Einfach ein [Issue](https://github.com/Kronedeazy/jester/issu
 
 ## Versions / Versionen
 
+**1.3**
+- Mouse wheel: hold the right button + wheel fast-forwards on a video outside fullscreen too; the front mouse side button + wheel up goes even faster.
+- Four adjustable speeds (defaults in fullscreen 2.5x / 5x / 10x / 15x, one stage lower outside fullscreen); old default speeds are updated automatically, your own values stay.
+
 **1.2**
 - Optional Microsoft voice (Seraphina / Ava) with your own free Azure key – natural sound, clear even at 2x; falls back to the normal voice automatically. Step-by-step guide above.
 - Reading starts faster: the first sentence plays while it's still loading, the rest loads in the background.
@@ -215,7 +220,7 @@ Fragen oder Ideen? Einfach ein [Issue](https://github.com/Kronedeazy/jester/issu
 
 **1.0** – first official release. Before going public, Jester went through about 30 internal versions.
 
-*Deutsch:* **1.2** bringt die optionale Microsoft-Stimme (mit Anleitung), einen schnelleren Vorlese-Start und Vorlesen ohne Sprünge (bricht eine Stimme ab, geht es an derselben Stelle weiter). **1.1** brachte Texterkennung in Bildern, eine rote Markierung, die sich wie eine normale verhält (Klick irgendwo = weg, Rechtsklick = kopieren, ziehen = ablegen), Esc beim Ziehen = abbrechen und den Rechtsklick-Stopp beim Vorspulen. **1.0** war die erste offizielle Version nach rund 30 internen Versionen.
+*Deutsch:* **1.3** bringt vier einstellbare Vorspul-Tempi (Rad, rechte Taste, vordere Seitentaste, beide), Vorspulen mit rechter Taste + Rad auch außerhalb des Vollbilds und passt alte Standardwerte automatisch an. **1.2** bringt die optionale Microsoft-Stimme (mit Anleitung), einen schnelleren Vorlese-Start und Vorlesen ohne Sprünge (bricht eine Stimme ab, geht es an derselben Stelle weiter). **1.1** brachte Texterkennung in Bildern, eine rote Markierung, die sich wie eine normale verhält (Klick irgendwo = weg, Rechtsklick = kopieren, ziehen = ablegen), Esc beim Ziehen = abbrechen und den Rechtsklick-Stopp beim Vorspulen. **1.0** war die erste offizielle Version nach rund 30 internen Versionen.
 
 ## How it's made
 

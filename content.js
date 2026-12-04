@@ -7,8 +7,10 @@
 
   let enableWheel = true;
   let wheelStep = 5;            // Sekunden pro Rad-Raste / Pfeiltaste
-  let ffRate = 3;               // Vorspul-Tempo: nur scrollen
-  let ffRateFast = 8;           // Vorspul-Tempo: rechte Taste halten + scrollen
+  let ffRate = 2.5;             // Vorspul-Tempo: nur scrollen (Vollbild)
+  let ffRateFast = 5;           // Vorspul-Tempo: rechte Taste halten + scrollen (Vollbild)
+  let ffRateTurbo = 10;         // Vorspul-Tempo: vordere Seitentaste halten + Rad hoch
+  let ffRateMax = 15;           // Vorspul-Tempo: Seitentaste + rechte Taste halten + Rad hoch
   let toastSeconds = 0.8;
 
   // Sprache (Menue, Hinweise, Uebersetzungsziel): "de" oder "en", Standard = Sprache von Chrome
@@ -44,6 +46,10 @@
   let audioCtx = null;
   const hookedMedia = new Map();
 
+  let sideWheeled = false;
+  let sideHeld = false;
+  let sideBitReliable = false;
+  const sideButton = (e) => (e.buttons & 16) === 16 || sideHeld;
   const stepFor = (forward) => (forward ? wheelStep : -wheelStep);
 
   const TXT = {
@@ -105,6 +111,8 @@
     if (res.wheel_step !== undefined) wheelStep = Number(res.wheel_step) || 5;
     if (res.ff_rate !== undefined) ffRate = Number(res.ff_rate);
     if (res.ff_rate_fast !== undefined) ffRateFast = Number(res.ff_rate_fast);
+    if (res.ff_rate_turbo !== undefined) ffRateTurbo = Number(res.ff_rate_turbo);
+    if (res.ff_rate_max !== undefined) ffRateMax = Number(res.ff_rate_max);
     if (res.toast_seconds !== undefined) toastSeconds = Number(res.toast_seconds);
     if (res.enable_audio !== undefined) enableAudio = res.enable_audio;
     if (Array.isArray(res.audio_stages)) audioStages = res.audio_stages.map(Number);
@@ -129,8 +137,10 @@
     if (changes.select_box) selectBox = changes.select_box.newValue;
     if (changes.enable_wheel) enableWheel = changes.enable_wheel.newValue;
     if (changes.wheel_step) wheelStep = Number(changes.wheel_step.newValue) || 5;
-    if (changes.ff_rate) ffRate = Number(changes.ff_rate.newValue) || 3;
-    if (changes.ff_rate_fast) ffRateFast = Number(changes.ff_rate_fast.newValue) || 8;
+    if (changes.ff_rate) ffRate = Number(changes.ff_rate.newValue) || 2.5;
+    if (changes.ff_rate_fast) ffRateFast = Number(changes.ff_rate_fast.newValue) || 5;
+    if (changes.ff_rate_turbo) ffRateTurbo = Number(changes.ff_rate_turbo.newValue) || 10;
+    if (changes.ff_rate_max) ffRateMax = Number(changes.ff_rate_max.newValue) || 15;
     if (changes.toast_seconds) toastSeconds = Number(changes.toast_seconds.newValue);
     if (changes.enable_audio) {
       enableAudio = changes.enable_audio.newValue;
@@ -443,7 +453,7 @@
   let ffVideo = null;
   let ffTarget = 0;
   let ffTimer = null;
-  let ffCurRate = 3;
+  let ffCurRate = 2.5;
   const fmtNum = (r) => (Math.round(r * 100) / 100).toString();
 
   function ffTick() {
@@ -467,10 +477,9 @@
     return true;
   }
 
-  function fastForwardByDelta(deltaSeconds, fast) {
+  function fastForwardByDelta(deltaSeconds, rate) {
     const video = getActiveVideo();
     if (!video) return false;
-    const rate = fast ? ffRateFast : ffRate;
     // Pausiert (oder Tempo zu klein): normal springen
     if (video.paused || rate <= 1) return seekVideoByDelta(deltaSeconds);
     const now = Date.now();
@@ -491,13 +500,13 @@
     try { video.playbackRate = rate; } catch (_) {}
     stackAdd(deltaSeconds, now, wasActive);
     const restMs = Math.max(0, (ffTarget - video.currentTime) / rate * 1000);
-    showToast("⏩ +" + seekStackSum + "s · " + fmtNum(rate) + "x", fast ? "#f59e0b" : "#10b981", restMs + 400);
+    showToast("⏩ +" + seekStackSum + "s · " + fmtNum(rate) + "x", rate > ffRate ? "#f59e0b" : "#10b981", restMs + 400);
     return true;
   }
 
   // Mausrad: hoch = vorspulen, runter = zurueckspringen (rueckwaerts abspielen geht nicht)
-  function wheelMove(deltaSeconds, fast) {
-    if (deltaSeconds > 0) return fastForwardByDelta(deltaSeconds, fast);
+  function wheelMove(deltaSeconds, rate) {
+    if (deltaSeconds > 0) return fastForwardByDelta(deltaSeconds, rate);
     return seekVideoByDelta(deltaSeconds);
   }
 
@@ -506,7 +515,7 @@
     const d = event.data;
     if (!d || !d.jesterCmd) return;
     if (d.jesterCmd === "WHEEL_SEEK" && enableWheel) seekVideoByDelta(Number(d.delta) || 0);
-    else if (d.jesterCmd === "WHEEL_FF" && enableWheel) wheelMove(Number(d.delta) || 0, Boolean(d.fast));
+    else if (d.jesterCmd === "WHEEL_FF" && enableWheel) wheelMove(Number(d.delta) || 0, Number(d.rate) || ffRate);
     else if (d.jesterCmd === "TOGGLE_AUDIO" && enableAudio) {
       if (getActiveMedia()) cycleAudioStage(Boolean(d.off));
     }
@@ -1310,12 +1319,12 @@
   // ===================== Weitere Maus- und Tasten-Ereignisse =====================
   window.addEventListener("mousedown", (e) => {
     // Rechte Taste auf dem Video: beim Scrollen = schnelles Tempo
-    if (e.button === 2 && enableWheel && (isFullscreenActive() || videoUnderPointer(e.clientX, e.clientY))) {
+    if (e.button === 2 && enableWheel && (sideButton(e) || isFullscreenActive() || videoUnderPointer(e.clientX, e.clientY))) {
       rightHeld = true;
       rightWheeled = false;
       rightStoppedFf = false;
       // Laeuft gerade das Vorspulen: sofort an der aktuellen Stelle normal weiterlaufen lassen
-      if (ffActive) {
+      if (ffActive && !sideButton(e)) {
         stopFastForward();
         rightStoppedFf = true;
         showToast(t("ffStop"), "#a78bfa");
@@ -1344,6 +1353,23 @@
       speechQueue = [];
       cancelSpeech();
     }
+  }, true);
+
+  window.addEventListener("mousedown", (e) => {
+    if (e.button !== 4) return;
+    sideHeld = true;
+    if ((e.buttons & 16) === 16) sideBitReliable = true;
+    sideWheeled = false;
+  }, true);
+  document.addEventListener("mouseleave", () => { sideHeld = false; });
+  window.addEventListener("mousemove", (e) => {
+    if (sideHeld && sideBitReliable && (e.buttons & 16) === 0) sideHeld = false;
+  }, true);
+  window.addEventListener("mouseup", (e) => {
+    if (e.button !== 4) return;
+    sideHeld = false;
+    if (sideWheeled) { e.preventDefault(); e.stopPropagation(); }
+    sideWheeled = false;
   }, true);
 
   window.addEventListener("mouseup", (e) => {
@@ -1382,21 +1408,33 @@
 
   window.addEventListener("wheel", (e) => {
     if (!enableWheel || e.deltaY === 0 || e.ctrlKey) return;
-    // Im Vollbild ueberall, sonst nur wenn die Maus auf dem Video ist
+    // Im Vollbild ueberall, sonst nur wenn die Maus auf dem Video ist; mit Seitentaste immer
     const fullscreen = isFullscreenActive();
-    const under = fullscreen ? null : videoUnderPointer(e.clientX, e.clientY);
-    if (!fullscreen && !under) return;
+    const side = sideButton(e);
+    let under = null;
+    if (side) {
+      under = videoUnderPointer(e.clientX, e.clientY);
+      sideWheeled = true;
+    } else if (!fullscreen) {
+      under = videoUnderPointer(e.clientX, e.clientY);
+      if (!under) return;
+    }
     const deltaSeconds = stepFor(e.deltaY < 0);
-    const fast = rightHeld || (e.buttons & 2) === 2;
-    if (fast) rightWheeled = true;
+    const rightDown = rightHeld || (e.buttons & 2) === 2;
+    if (rightDown) { rightWheeled = true; rightHeld = true; }
+    const stages = [ffRate, ffRateFast, ffRateTurbo, ffRateMax];
+    let stage = (side && e.deltaY < 0 ? 2 : 0) + (rightDown ? 1 : 0);
+    if (!fullscreen) stage = Math.max(0, stage - 1);
+    const rate = stages[stage];
     let ok = false;
     forcedVideo = under;
-    try { ok = wheelMove(deltaSeconds, fast); } finally { forcedVideo = null; }
+    try { ok = wheelMove(deltaSeconds, rate); } finally { forcedVideo = null; }
     if (ok) {
       e.preventDefault();
       e.stopPropagation();
-    } else if (fullscreen) {
-      broadcastCommand({ jesterCmd: "WHEEL_FF", delta: deltaSeconds, fast });
+    } else if (fullscreen || side) {
+      if (side) e.preventDefault();
+      broadcastCommand({ jesterCmd: "WHEEL_FF", delta: deltaSeconds, rate });
     }
   }, { passive: false, capture: true });
 
